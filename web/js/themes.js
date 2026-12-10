@@ -57,10 +57,12 @@ export function look(themeId, lv) {
   };
 }
 
-// Block styles of the patches.
+// How the pieces are drawn: as hardware (keyboards, monitors, tapes…) or
+// as classic blocks.
 export const BLOCK_STYLES = [
-  { id: 'glossy', name: 'Glossy' },
-  { id: 'flat', name: 'Flat' },
-  { id: 'neon', name: 'Neon outline' },
-  { id: 'pixel', name: 'Retro pixel' },
+  { id: 'hardware', name: 'Hardware' },
+  { id: 'glossy', name: 'Classic blocks: glossy' },
+  { id: 'flat', name: 'Classic blocks: flat' },
+  { id: 'neon', name: 'Classic blocks: neon outline' },
+  { id: 'pixel', name: 'Classic blocks: retro pixel' },
 ];

@@ -248,3 +248,30 @@ test('every level has its own tune', () => {
   }
   assert.equal(songs.size, LEVEL_COUNT);
 });
+
+test('locked cells remember which device and which part of it they are', async () => {
+  const { ITEM_NAMES, itemName } = await import('../../web/js/items.js');
+  for (const t of TYPES) assert.equal(ITEM_NAMES[t].length, 2);
+  const g = quiet('L');
+  g.cur.v = 1;
+  g.cur.rot = 1;
+  g.cur.x = 3;
+  assert.equal(itemName(g.cur), 'Graphics card');
+  const shape = SHAPES.L[1];
+  g.hardDrop();
+  const parts = [];
+  for (let y = 0; y < TOTAL; y++) for (let x = 0; x < COLS; x++) {
+    const c = g.board[y][x];
+    if (c) parts.push([c.t, c.v, c.rot, c.bx, c.by].join());
+  }
+  assert.deepEqual(parts.sort(), shape.map(([bx, by]) => ['L', 1, 1, bx, by].join()).sort());
+  // the queue deals both variants
+  const h = new Game({ seed: 5 });
+  const vs = new Set();
+  for (let i = 0; i < 40; i++) {
+    vs.add(h.queue[0].v);
+    h.queue.shift();
+    h.fillQueue();
+  }
+  assert.deepEqual([...vs].sort(), [0, 1]);
+});

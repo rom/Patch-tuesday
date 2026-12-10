@@ -15,15 +15,21 @@ patching**, or choose any unlocked month under **Select month**.
 ![Patching the dev laptops](images/play.jpg)
 
 It is the second Tuesday of the month and the vendors have shipped their
-patches. **Patches** (the falling pieces) drop into the server rack, and
-**vulnerabilities** (glowing bug cells with a CVE number) rain in from
-above and land on top of the stack. Fit the patches together as in any
-falling-block game:
+patches. **Patched hardware** drops into the server rack: keyboards,
+rack servers, monitors, laptops, desks, printers, network cables, mice,
+backup tapes, hard disks, motherboards, graphics cards, desktop PCs and
+smartphones. Each device has the outline of one of the seven
+four-cell shapes. **Vulnerabilities** (glowing bug cells with a CVE
+number) rain in from above and land on top of the stack. Fit the
+hardware together:
+
+![The fourteen devices](images/hardware.jpg)
+
 
 * **A full row deploys.** It disappears, and every vulnerability in it is
   patched. Clearing two, three or four rows at once, and clearing rows on
   consecutive pieces (a combo), scores more.
-* **Reboot patches** carry a ⟳ mark. When one locks, **every row it
+* **Reboot pieces** carry a ⟳ mark. When one locks, **every row it
   touches** is cleared, full or not, along with the vulnerabilities in
   them. The catch: the servers restart (the board freezes for a moment)
   and **uptime** goes down. Drop below the month's **SLA** and the CISO
@@ -39,7 +45,7 @@ falling-block game:
   CVE. A vulnerability that drops onto a full column goes straight to
   production.
 * **Zero-days** (from July): every half minute or so a row of legacy
-  systems is pushed in from the bottom, with a critical vulnerability and
+  systems (old beige PCs) is pushed in from the bottom, with a critical vulnerability and
   one gap in it. The board flashes a warning first.
 
 ### Winning and losing
@@ -164,7 +170,8 @@ Settings are stored in the browser (`localStorage`), per device.
 * **Display**: theme (*Per environment* uses each month's palette and
   scene; *Datacenter*, *Green terminal*, *Blue screen*, *Synthwave*,
   *Daylight office*, *Solarized* and *High contrast* restyle every
-  month), patch style (glossy, flat, neon outline, retro pixel), effects
+  month), piece style (*Hardware*, the default, or classic blocks: glossy,
+  flat, neon outline, retro pixel), effects
   quality (automatic, low, medium, high), ghost patch, grid lines,
   severity letters on vulnerabilities, column warnings, particles, screen
   shake, CRT scanlines, reduce motion, HUD text size.

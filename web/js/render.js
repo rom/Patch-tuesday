@@ -5,7 +5,8 @@
 // layer first so that it can be squeezed (reboot) and glitched (exploit).
 
 import { COLS, ROWS, HIDDEN, TOTAL } from './game.js';
-import { SHAPES } from './pieces.js';
+import { SHAPES, boxSize } from './pieces.js';
+import { drawItem, drawLegacy } from './items.js';
 import { Background, rgb, rgba, mix } from './bg.js';
 
 const TAU = Math.PI * 2;
@@ -125,6 +126,7 @@ export class Renderer {
   }
 
   blockSprite(color, size, style = this.style) {
+    if (style === 'hardware') style = 'glossy';
     return this.sprite(`b:${color}:${style}`, size, (c, s) => {
       const lo = mix(color, '#000000', 0.45);
       const hi = mix(color, '#ffffff', 0.45);
@@ -291,6 +293,7 @@ export class Renderer {
   }
 
   legacySprite(size) {
+    if (this.style === 'hardware') return this.sprite('legacy-hw', size, (c, s) => drawLegacy(c, s));
     return this.sprite('legacy', size, (c, s) => {
       const g = c.createLinearGradient(0, 0, s, s);
       g.addColorStop(0, '#6a707c');
@@ -332,13 +335,50 @@ export class Renderer {
     });
   }
 
+  // itemSprite is a device drawn into the piece's n×n box, turned to
+  // rotation rot (the O piece is never turned).
+  itemSprite(type, v, rot, size) {
+    const n = boxSize(type);
+    if (type === 'O') rot = 0;
+    const color = this.look.pieces[type];
+    return this.sprite(`i:${type}:${v}:${rot}:${color}`, size * n, (c, px) => {
+      c.translate(px / 2, px / 2);
+      c.rotate((rot * Math.PI) / 2);
+      c.translate(-px / 2, -px / 2);
+      drawItem(c, type, v, px / n, color, SHAPES[type][0]);
+    });
+  }
+
+  hardware() {
+    return this.style === 'hardware';
+  }
+
+  // drawPiece draws a whole falling piece (or a preview) with its box at
+  // (x, y).
+  drawPiece(c, piece, rot, x, y, size, t, alpha = 1) {
+    const cells = SHAPES[piece.type][rot];
+    if (this.hardware()) {
+      const n = boxSize(piece.type);
+      if (alpha < 1) c.globalAlpha = alpha;
+      c.drawImage(this.itemSprite(piece.type, piece.v || 0, rot, size), x, y, size * n, size * n);
+      if (piece.reboot) for (const [cx, cy] of cells) this.drawRebootMark(c, x + cx * size, y + cy * size, size, t);
+      if (alpha < 1) c.globalAlpha = 1;
+      return;
+    }
+    for (const [cx, cy] of cells) this.drawCell(c, { k: 'patch', t: piece.type, reboot: piece.reboot }, x + cx * size, y + cy * size, size, t, alpha);
+  }
+
   // ------------------------------------------------------------ cell drawing
 
   drawCell(c, cell, x, y, size, t, alpha = 1) {
     if (alpha <= 0) return;
     if (alpha < 1) c.globalAlpha = alpha;
     if (cell.k === 'patch') {
-      c.drawImage(this.blockSprite(this.look.pieces[cell.t], size), x, y, size, size);
+      if (this.hardware() && cell.bx !== undefined) {
+        const spr = this.itemSprite(cell.t, cell.v || 0, cell.rot || 0, size);
+        const ps = spr.width / boxSize(cell.t);
+        c.drawImage(spr, cell.bx * ps, cell.by * ps, ps, ps, x, y, size, size);
+      } else c.drawImage(this.blockSprite(this.look.pieces[cell.t], size), x, y, size, size);
       if (cell.reboot) this.drawRebootMark(c, x, y, size, t);
     } else if (cell.k === 'vuln') {
       this.drawVuln(c, cell, x, y, size, t);
@@ -351,14 +391,16 @@ export class Renderer {
   drawRebootMark(c, x, y, size, t) {
     // hazard shimmer and the restart arrow
     const a = c.globalAlpha;
-    c.globalAlpha = a * (0.25 + 0.2 * Math.sin(t * 6 + x * 0.05));
-    c.fillStyle = '#ffffff';
+    const hw = this.hardware();
+    c.globalAlpha = a * (hw ? 0.14 + 0.12 * Math.sin(t * 6 + x * 0.05) : 0.25 + 0.2 * Math.sin(t * 6 + x * 0.05));
+    c.fillStyle = hw ? '#9ed0ff' : '#ffffff';
     c.fillRect(x + size * 0.06, y + size * 0.06, size * 0.88, size * 0.88);
     c.globalAlpha = a;
     c.save();
     c.translate(x + size / 2, y + size / 2);
     c.rotate(t * 2.2);
-    c.drawImage(this.rebootSprite(size), -size / 2, -size / 2, size, size);
+    const k = hw ? 0.72 : 1;
+    c.drawImage(this.rebootSprite(size), (-size / 2) * k, (-size / 2) * k, size * k, size * k);
     c.restore();
   }
 
@@ -857,11 +899,10 @@ export class Renderer {
         }
         lc.globalCompositeOperation = 'source-over';
       }
+      this.drawPiece(lc, p, p.rot, p.x * c, Y(p.y + sub), c, t);
       for (const [cx, cy] of SHAPES[p.type][p.rot]) {
-        const cell = { k: 'patch', t: p.type, reboot: p.reboot };
         const x = (p.x + cx) * c;
         const y = Y(p.y + cy + sub);
-        this.drawCell(lc, cell, x, y, c, t);
         if (lockK > 0) {
           lc.fillStyle = `rgba(255,255,255,${lockK * 0.25})`;
           lc.fillRect(x, y, c, c);
@@ -1088,7 +1129,7 @@ export class Renderer {
     const ox = (w - (maxx - minx + 1) * c) / 2 - minx * c;
     const oy = (h - (maxy - miny + 1) * c) / 2 - miny * c;
     ctx.globalAlpha = dim ? 0.4 : 1;
-    for (const [x, y] of cells) this.drawCell(ctx, { k: 'patch', t: piece.type, reboot: piece.reboot }, ox + x * c, oy + y * c, c, t, dim ? 0.4 : 1);
+    this.drawPiece(ctx, piece, 0, ox, oy, c, t, dim ? 0.4 : 1);
     ctx.globalAlpha = 1;
   }
 }

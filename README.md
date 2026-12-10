@@ -1,9 +1,12 @@
 # Patch Tuesday
 
 A falling-block puzzle for sysadmins. Vulnerabilities rain onto your
-servers; fit the falling patches together, because every full row
-deploys the patches in it and fixes the vulnerabilities inside. Do it
-before the maintenance window closes. Some patches need a **reboot**: they
+servers while patched hardware drops into the rack: keyboards, monitors,
+laptops, printers, network cables, mice, backup tapes, hard disks,
+motherboards, graphics cards, desks and smartphones. Fit the pieces
+together: every full row deploys the patches in it and fixes the
+vulnerabilities inside. Do it before the maintenance window closes. Some
+pieces need a **reboot**: they
 clear every row they touch, full or not, but cost uptime. Unpatched bugs
 get exploited and spread to their neighbours, zero-days push legacy
 systems up from below, and the CISO's patience runs out a little more
@@ -20,8 +23,8 @@ every second.
 * **Looks and sounds good**: glossy sprites, CRT-style reboots, glitching
   exploits, particles, animated backgrounds, a CISO whose mood you can
   see, synthesised sound effects and a procedural tune per month.
-* **Settings**: key bindings and presets, DAS/ARR, eight themes, four
-  block styles, effects quality, accessibility options, volumes.
+* **Settings**: key bindings and presets, DAS/ARR, eight themes, hardware
+  or four classic block styles, effects quality, accessibility options, volumes.
 * **Responsive**: phones (touch buttons or swipe gestures), tablets,
   desktops and 4K TVs; keyboard, gamepad and touch.
 * **One static Go binary** with the client embedded. Port, TLS and every

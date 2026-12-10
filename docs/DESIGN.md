@@ -161,7 +161,8 @@ sprites, backgrounds, the CISO, music and sounds are all generated.
 | `render.js` | the canvas: rack, board layer, sprites, ghost, particles, floaters, reboot and glitch effects, CRT overlay, the mini piece views |
 | `bg.js` | procedural animated backgrounds (office, circuit board, server racks, network, hex rain, cloud, synth grid, terminal, blue screen) |
 | `ciso.js` | the CISO portrait (mood follows the patience meter) and the lines they say |
-| `themes.js` | themes, piece and severity colour sets, block styles |
+| `items.js` | the hardware the pieces are drawn as (two devices per shape) and the legacy PCs of zero-day rows |
+| `themes.js` | themes, piece and severity colour sets, piece styles |
 | `audio.js` | Web Audio engine and synthesised sound effects |
 | `music.js` | procedural composer and look-ahead sequencer |
 | `input.js` | remappable keyboard with DAS/ARR, gamepads, touch buttons and swipe gestures |
@@ -245,9 +246,22 @@ Everything is drawn on one canvas sized to the window in CSS pixels times
 the device pixel ratio (capped at 2, or 3 on *High* quality, so a 4K TV
 stays fast).
 
-* **Sprites.** Each block style (glossy, flat, neon outline, retro pixel)
-  is drawn once per colour and cell size into an offscreen canvas and then
-  blitted, so a full board costs a few hundred `drawImage` calls.
+* **Hardware pieces.** Each piece is drawn as a device (`items.js`):
+  keyboard or rack server (I), monitor or laptop (O), desk or printer (T),
+  network cable or mouse (S), backup tapes or hard disks (Z), motherboard
+  or graphics card (L), desktop PC with a phone or hard disk with its
+  cables (J). The game picks the variant when the piece enters the queue.
+  A device is drawn with canvas paths in cell units into its n×n box,
+  turned to the piece's rotation (SRS rotations are rotations about the
+  box centre, so the picture turns with the shape) and cached per type,
+  variant, rotation, colour and size. The falling piece is blitted whole.
+  Locked cells remember their place in the piece (`rot`, `bx`, `by`) and
+  each draws its own slice of the picture. Rows can then be cleared out of
+  the middle of a device, and the rest of it stays put.
+* **Sprites.** Everything else (vulnerabilities, legacy PCs and the
+  classic block styles) is also drawn once per colour and cell size into
+  an offscreen canvas and then blitted, so a full board costs a few
+  hundred `drawImage` calls.
   Vulnerabilities are a bug glyph with a severity colour, a countdown ring
   and, when exploited, a pulsing red glow.
 * **Board layer.** The board is drawn into its own canvas first and then

@@ -5,7 +5,9 @@
 //
 // The board has COLS columns and ROWS visible rows plus HIDDEN rows above
 // them where patches spawn. Row 0 is the top. A cell is null or one of
-//   { k: 'patch', t: 'T', reboot: false }
+//   { k: 'patch', t: 'T', reboot: false, v, rot, bx, by }
+//     (v: which device the piece is drawn as; rot, bx, by: the cell's
+//     place in the piece, so the device can be drawn cut into cells)
 //   { k: 'vuln', sev: 0..3, id: 'CVE-2026-1234', life, max, exploited }
 //   { k: 'legacy' }                                  (zero-day rows)
 
@@ -147,14 +149,14 @@ export class Game {
       const t = this.bag.next();
       const reboot = !this.lastReboot && this.r() < chance;
       this.lastReboot = reboot;
-      this.queue.push({ type: t, reboot });
+      this.queue.push({ type: t, reboot, v: this.r.int(0, 1) });
     }
   }
 
   spawn(from = null) {
     const nx = from || this.queue.shift();
     this.fillQueue();
-    const p = { type: nx.type, reboot: nx.reboot, rot: 0, x: spawnX(nx.type, COLS), y: nx.type === 'I' ? 0 : 0 };
+    const p = { type: nx.type, reboot: nx.reboot, v: nx.v || 0, rot: 0, x: spawnX(nx.type, COLS), y: nx.type === 'I' ? 0 : 0 };
     // drop into view at once when there is room (as in the guideline)
     if (this.fits(p, p.x, p.y + 1)) p.y += 1;
     this.cur = p;
@@ -243,7 +245,7 @@ export class Game {
   doHold() {
     if (!this.canAct() || this.holdUsed) return false;
     const p = this.cur;
-    const keep = { type: p.type, reboot: p.reboot };
+    const keep = { type: p.type, reboot: p.reboot, v: p.v };
     const from = this.hold;
     this.hold = keep;
     this.holdUsed = true;
@@ -525,14 +527,16 @@ export class Game {
     const p = this.cur;
     if (!p) return;
     const cells = this.cellsOf(p);
+    const shape = SHAPES[p.type][p.rot];
     let above = true;
-    for (const [x, y] of cells) {
-      if (y >= 0) this.board[y][x] = { k: 'patch', t: p.type, reboot: p.reboot };
+    for (let i = 0; i < cells.length; i++) {
+      const [x, y] = cells[i];
+      if (y >= 0) this.board[y][x] = { k: 'patch', t: p.type, reboot: p.reboot, v: p.v || 0, rot: p.rot, bx: shape[i][0], by: shape[i][1] };
       if (y >= HIDDEN) above = false;
     }
     this.cur = null;
     this.holdUsed = false;
-    this.emit('lock', { cells, piece: { type: p.type, reboot: p.reboot } });
+    this.emit('lock', { cells, piece: { type: p.type, reboot: p.reboot, v: p.v } });
     if (above) {
       // locked entirely above the visible board: the system is down
       this.gameOver('crash');

@@ -44,7 +44,8 @@ export function defaults(server = {}) {
     name: '',
     difficulty: server.defaultDifficulty || 'normal',
     theme: server.defaultTheme || 'auto',
-    blockStyle: 'glossy',
+    blockStyle: 'hardware',
+    styleRev: 2,
     quality: server.quality || 'auto',
     music: server.music !== false,
     sounds: server.sounds !== false,
@@ -75,6 +76,11 @@ export function load(server) {
       for (const k of Object.keys(d)) if (k !== 'keys' && k in s && typeof s[k] === typeof d[k]) d[k] = s[k];
       if (s.keys && typeof s.keys === 'object') {
         for (const a of Object.keys(DEFAULT_KEYS)) if (Array.isArray(s.keys[a])) d.keys[a] = s.keys[a].filter((x) => typeof x === 'string').slice(0, 2);
+      }
+      // settings saved before the hardware pieces existed: switch them on once
+      if (!(s.styleRev >= 2)) {
+        d.blockStyle = 'hardware';
+        d.styleRev = 2;
       }
     }
   } catch { /* private mode or corrupt: defaults */ }
