@@ -1,0 +1,79 @@
+policy_module(patch_tuesday, 1.0.0)
+
+########################################
+#
+# Declarations
+#
+
+## The game server process.
+type patch_tuesday_t;
+type patch_tuesday_exec_t;
+init_daemon_domain(patch_tuesday_t, patch_tuesday_exec_t)
+
+## /etc/patch-tuesday: configuration (read only).
+type patch_tuesday_etc_t;
+files_config_file(patch_tuesday_etc_t)
+
+## /etc/patch-tuesday/tls: certificate and key (read only).
+type patch_tuesday_cert_t;
+miscfiles_cert_type(patch_tuesday_cert_t)
+
+## /var/lib/patch-tuesday: high scores and the round secret (read/write).
+type patch_tuesday_var_lib_t;
+files_type(patch_tuesday_var_lib_t)
+
+## /var/lib/patch-tuesday-acme: ACME http-01 challenges written by certbot.
+type patch_tuesday_acme_t;
+files_type(patch_tuesday_acme_t)
+
+## The game port(s), e.g. 8080 and 8443 (semanage port -a -t patch_tuesday_port_t).
+type patch_tuesday_port_t;
+corenet_port(patch_tuesday_port_t)
+
+########################################
+#
+# Local policy
+#
+
+# Own process: limits, capabilities while dropping them, signals.
+allow patch_tuesday_t self:process { signal_perms getsched setrlimit getcap setcap };
+# Only used when started as root (switch user, chown the data directory,
+# drop the bounding set); systemd starts it as "patch-tuesday" and these are unused.
+allow patch_tuesday_t self:capability { setuid setgid setpcap chown fowner net_bind_service };
+dontaudit patch_tuesday_t self:capability { dac_override dac_read_search sys_admin };
+
+allow patch_tuesday_t self:fifo_file rw_fifo_file_perms;
+allow patch_tuesday_t self:unix_stream_socket create_stream_socket_perms;
+allow patch_tuesday_t self:unix_dgram_socket create_socket_perms;
+allow patch_tuesday_t self:tcp_socket { accept listen create_stream_socket_perms };
+
+# Listening: the patch-tuesday ports and, for direct 80/443, the http ports.
+corenet_tcp_bind_generic_node(patch_tuesday_t)
+allow patch_tuesday_t patch_tuesday_port_t:tcp_socket name_bind;
+corenet_tcp_bind_http_port(patch_tuesday_t)
+# It never connects anywhere.
+dontaudit patch_tuesday_t port_type:tcp_socket name_connect;
+
+# Files.
+read_files_pattern(patch_tuesday_t, patch_tuesday_etc_t, patch_tuesday_etc_t)
+list_dirs_pattern(patch_tuesday_t, patch_tuesday_etc_t, patch_tuesday_etc_t)
+read_files_pattern(patch_tuesday_t, patch_tuesday_cert_t, patch_tuesday_cert_t)
+read_lnk_files_pattern(patch_tuesday_t, patch_tuesday_cert_t, patch_tuesday_cert_t)
+list_dirs_pattern(patch_tuesday_t, patch_tuesday_cert_t, patch_tuesday_cert_t)
+miscfiles_read_generic_certs(patch_tuesday_t)
+manage_files_pattern(patch_tuesday_t, patch_tuesday_var_lib_t, patch_tuesday_var_lib_t)
+manage_dirs_pattern(patch_tuesday_t, patch_tuesday_var_lib_t, patch_tuesday_var_lib_t)
+files_search_var_lib(patch_tuesday_t)
+read_files_pattern(patch_tuesday_t, patch_tuesday_acme_t, patch_tuesday_acme_t)
+list_dirs_pattern(patch_tuesday_t, patch_tuesday_acme_t, patch_tuesday_acme_t)
+
+# Run-time needs of a Go program.
+kernel_read_system_state(patch_tuesday_t)
+kernel_read_kernel_sysctls(patch_tuesday_t)
+kernel_read_vm_sysctls(patch_tuesday_t)
+dev_read_urand(patch_tuesday_t)
+dev_read_rand(patch_tuesday_t)
+dev_read_sysfs(patch_tuesday_t)
+miscfiles_read_localization(patch_tuesday_t)
+auth_read_passwd(patch_tuesday_t)
+logging_send_syslog_msg(patch_tuesday_t)

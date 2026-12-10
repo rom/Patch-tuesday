@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Patch Tuesday</title>
+  <meta name="description" content="Patch Tuesday: vulnerabilities drop in, you fit patches against them before the maintenance window closes. Twelve months, six difficulties, a CISO with limited patience and a top 10.">
+  <meta name="theme-color" content="#070b1c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <div id="app" class="booting">
+    <canvas id="view" aria-label="Server rack"></canvas>
+
+    <!-- heads-up display, positioned around the board by layout() -->
+    <div id="hud" class="hidden" aria-hidden="false">
+      <section class="panel" id="p-hold">
+        <h4>Hold <small>defer</small></h4>
+        <canvas class="mini" id="c-hold"></canvas>
+      </section>
+      <section class="panel" id="p-score">
+        <div class="month" id="h-month">January</div>
+        <div class="env" id="h-env">Dev Laptops</div>
+        <div class="kv"><span>Score</span><b id="h-score">0</b></div>
+        <div class="kv dim"><span>Best</span><b id="h-hi">0</b></div>
+        <div class="kv dim"><span>Rows</span><b id="h-lines">0</b></div>
+      </section>
+      <section class="panel" id="p-goal">
+        <h4>Patched</h4>
+        <div class="goal"><b id="h-patched">0</b><span>/</span><span id="h-target">6</span></div>
+        <div class="bar"><i id="h-goalbar"></i></div>
+        <div class="sevs" id="h-sevs"></div>
+      </section>
+      <section class="panel" id="p-feed">
+        <h4>Threat feed</h4>
+        <ol id="h-feed" class="feed"></ol>
+      </section>
+      <section class="panel" id="p-next">
+        <h4>Next</h4>
+        <div id="next-list" class="next-list"></div>
+      </section>
+      <section class="panel" id="p-window">
+        <h4>Maintenance window</h4>
+        <div class="timer" id="h-window">02:00</div>
+        <div class="bar"><i id="h-windowbar"></i></div>
+      </section>
+      <section class="panel" id="p-uptime">
+        <h4>Uptime <small id="h-sla">SLA 99.0%</small></h4>
+        <div class="uptime" id="h-uptime">100.00%</div>
+        <div class="bar sla"><i id="h-upbar"></i><em id="h-slamark"></em></div>
+      </section>
+      <section class="panel" id="p-ciso">
+        <h4>CISO <small id="h-mood">Calm</small></h4>
+        <canvas id="c-ciso"></canvas>
+        <div class="bar patience"><i id="h-patience"></i></div>
+        <div class="bubble hidden" id="h-bubble"></div>
+      </section>
+      <div class="hud-buttons" id="hud-buttons">
+        <button id="btn-music" class="icon-btn" type="button" title="Music on/off (M)" aria-label="Music on or off">♪</button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause">❚❚</button>
+      </div>
+    </div>
+
+    <div id="touch" class="hidden" aria-hidden="true">
+      <div class="t-cluster t-left">
+        <button type="button" data-touch="left" aria-label="Move left">◀</button>
+        <button type="button" data-touch="softDrop" aria-label="Soft drop">▼</button>
+        <button type="button" data-touch="right" aria-label="Move right">▶</button>
+      </div>
+      <div class="t-cluster t-right">
+        <button type="button" data-touch="hold" class="small" aria-label="Hold">HOLD</button>
+        <button type="button" data-touch="rotateCCW" aria-label="Rotate anticlockwise">⟲</button>
+        <button type="button" data-touch="rotateCW" aria-label="Rotate clockwise">⟳</button>
+        <button type="button" data-touch="hardDrop" class="drop" aria-label="Hard drop">⤓</button>
+      </div>
+    </div>
+    <div id="gesture" class="hidden" aria-hidden="true"></div>
+
+    <section id="banner" class="banner hidden" aria-live="polite">
+      <div class="b-kicker" id="banner-kicker"></div>
+      <div class="b-title" id="banner-title"></div>
+      <div class="b-sub" id="banner-sub"></div>
+      <div class="b-rows" id="banner-rows"></div>
+      <div class="b-tip" id="banner-tip"></div>
+    </section>
+
+    <!-- title -->
+    <section id="title" class="screen" aria-label="Main menu">
+      <div class="logo">
+        <div class="kicker">Second Tuesday of every month</div>
+        <h1 data-text="PATCH TUESDAY">PATCH TUESDAY</h1>
+        <div class="tagline">Vulnerabilities drop in. Fit the patches before the window closes.</div>
+      </div>
+      <nav class="menu">
+        <button class="btn primary" data-act="play" type="button">Start patching</button>
+        <button class="btn" data-act="levels" type="button">Select month</button>
+        <div class="chooser" data-nav data-act="difficulty" tabindex="0" role="button" aria-label="Difficulty">
+          <span class="arrow" data-dir="-1">◀</span><span class="label">Difficulty</span><b id="title-diff">Normal</b><span class="arrow" data-dir="1">▶</span>
+        </div>
+        <button class="btn" data-act="scores" type="button">Top 10</button>
+        <button class="btn" data-act="settings" type="button">Settings</button>
+        <button class="btn" data-act="help" type="button">How to play</button>
+        <button class="btn arcade-only" data-act="arcade" type="button">Back to arcade</button>
+      </nav>
+      <div class="title-foot"><span id="title-hint"></span><span id="version"></span></div>
+    </section>
+
+    <!-- month select -->
+    <section id="levels" class="screen hidden wide" aria-label="Select month">
+      <h2>Select month</h2>
+      <div class="sub" id="levels-sub"></div>
+      <div id="level-grid" class="level-grid"></div>
+      <div class="row"><button class="btn" data-act="back" type="button">Back</button></div>
+    </section>
+
+    <!-- high scores -->
+    <section id="scores" class="screen hidden wide" aria-label="Top 10">
+      <h2>Top 10</h2>
+      <div id="score-tabs" class="tabs" role="tablist"></div>
+      <table class="score-table">
+        <thead><tr><th>#</th><th>Admin</th><th class="r">Score</th><th class="r">Month</th><th class="r hide-s">Patched</th><th class="r hide-s">Uptime</th><th class="r hide-m">Date</th></tr></thead>
+        <tbody id="score-body"></tbody>
+      </table>
+      <div class="row"><button class="btn" data-act="back" type="button">Back</button></div>
+    </section>
+
+    <!-- settings -->
+    <section id="settings" class="screen hidden wide" aria-label="Settings">
+      <h2>Settings</h2>
+      <div id="set-tabs" class="tabs" role="tablist">
+        <button class="tab active" data-tab="controls" type="button">Controls</button>
+        <button class="tab" data-tab="display" type="button">Display</button>
+        <button class="tab" data-tab="audio" type="button">Audio</button>
+        <button class="tab" data-tab="game" type="button">Gameplay</button>
+      </div>
+      <div class="set-page" data-page="controls">
+        <div class="opt"><span>Layout preset</span><div id="presets" class="presets"></div></div>
+        <div id="bindings" class="bindings"></div>
+        <label class="opt"><span>Auto-repeat delay (DAS) <output data-out="das"></output></span><input type="range" min="40" max="400" step="10" data-set="das"></label>
+        <label class="opt"><span>Auto-repeat rate (ARR) <output data-out="arr"></output></span><input type="range" min="0" max="200" step="5" data-set="arr"></label>
+        <label class="opt"><span>Touch controls</span>
+          <select data-set="touch"><option value="auto">Automatic</option><option value="buttons">Buttons</option><option value="gestures">Swipe gestures</option><option value="both">Buttons and gestures</option><option value="off">Off</option></select></label>
+        <div class="row"><button class="btn small" data-act="reset-keys" type="button">Reset keys</button></div>
+        <p class="note">Click a key box, then press the new key (Esc cancels, Backspace clears). Gamepads: D-pad moves, A / RB rotate, B rotates back, X / LB hold, Y / ↑ hard drop, Start pauses. Touch: swipe to move, tap to rotate, flick down to drop, flick up to hold.</p>
+      </div>
+      <div class="set-page hidden" data-page="display">
+        <label class="opt"><span>Theme</span><select data-set="theme" id="set-theme"></select></label>
+        <label class="opt"><span>Piece style</span><select data-set="blockStyle" id="set-style"></select></label>
+        <label class="opt"><span>Effects quality</span>
+          <select data-set="quality"><option value="auto">Automatic</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+        <label class="opt"><span>Ghost patch (landing preview)</span><input type="checkbox" data-set="ghost"></label>
+        <label class="opt"><span>Grid lines</span><input type="checkbox" data-set="grid"></label>
+        <label class="opt"><span>Severity letters on vulnerabilities</span><input type="checkbox" data-set="labels"></label>
+        <label class="opt"><span>Column warnings for incoming vulnerabilities</span><input type="checkbox" data-set="warnings"></label>
+        <label class="opt"><span>Particles</span><input type="checkbox" data-set="particles"></label>
+        <label class="opt"><span>Screen shake</span><input type="checkbox" data-set="shake"></label>
+        <label class="opt"><span>CRT scanlines</span><input type="checkbox" data-set="crt"></label>
+        <label class="opt"><span>Reduce motion</span><input type="checkbox" data-set="reduceMotion"></label>
+        <label class="opt"><span>HUD text size <output data-out="hudScale"></output></span><input type="range" min="0.8" max="1.4" step="0.05" data-set="hudScale"></label>
+      </div>
+      <div class="set-page hidden" data-page="audio">
+        <label class="opt"><span>Music</span><input type="checkbox" data-set="music"></label>
+        <label class="opt"><span>Music volume</span><input type="range" min="0" max="1" step="0.05" data-set="musicVolume"></label>
+        <label class="opt"><span>Sound effects</span><input type="checkbox" data-set="sounds"></label>
+        <label class="opt"><span>Effects volume</span><input type="range" min="0" max="1" step="0.05" data-set="sfxVolume"></label>
+      </div>
+      <div class="set-page hidden" data-page="game">
+        <label class="opt"><span>Difficulty</span><select data-set="difficulty" id="set-diff"></select></label>
+        <label class="opt"><span>CISO speech bubbles</span><input type="checkbox" data-set="quotes"></label>
+        <label class="opt"><span>Player name</span><input type="text" data-set="name" maxlength="16" spellcheck="false" autocomplete="off"></label>
+        <div class="row"><button class="btn small" data-act="reset-progress" type="button">Reset unlocked months</button></div>
+      </div>
+      <div class="row"><button class="btn" data-act="back" type="button">Done</button></div>
+    </section>
+
+    <!-- help -->
+    <section id="help" class="screen hidden wide" aria-label="How to play">
+      <h2>How to play</h2>
+      <div class="help-grid">
+        <div>
+          <h3>Patch</h3>
+          <p>Patched hardware falls into the server rack: keyboards, monitors, laptops, printers, cables, tapes, disks, boards and phones. Fill a whole row and it is <b>deployed</b>: every vulnerability in that row is fixed.</p>
+          <p>Vulnerabilities <span class="sev s0">L</span><span class="sev s1">M</span><span class="sev s2">H</span><span class="sev s3">C</span> are announced by a warning stripe, then drop into that column. Patch enough of them before the <b>maintenance window</b> closes to finish the month.</p>
+        </div>
+        <div>
+          <h3>Reboot</h3>
+          <p>Pieces marked <b>⟳</b> need a reboot. When one lands it clears <b>every row it touches</b>, full or not, but each reboot costs <b>uptime</b>.</p>
+          <p>Drop below the month's <b>SLA</b> and the CISO loses patience twice as fast. Hold a patch to defer it.</p>
+        </div>
+        <div>
+          <h3>Don't get fired</h3>
+          <p>The ring around a vulnerability is its <b>exploit timer</b>. When it runs out the finding is exploited and spreads to its neighbours.</p>
+          <p>The <b>CISO's patience</b> drains all the time, faster with criticals around; patching restores it. Reach zero, or let the rack overflow, and the year is over.</p>
+        </div>
+        <div>
+          <h3>Controls</h3>
+          <ul class="keys" id="help-keys"></ul>
+          <p class="note">In the arcade, hold Esc to leave.</p>
+        </div>
+      </div>
+      <div class="row"><button class="btn" data-act="back" type="button">Back</button></div>
+    </section>
+
+    <!-- pause -->
+    <section id="pause" class="screen hidden" aria-label="Paused">
+      <h2>Change freeze</h2>
+      <div class="sub">The game is paused.</div>
+      <nav class="menu">
+        <button class="btn primary" data-act="resume" type="button">Resume</button>
+        <button class="btn" data-act="restart" type="button">Restart month</button>
+        <button class="btn" data-act="settings" type="button">Settings</button>
+        <button class="btn" data-act="help" type="button">How to play</button>
+        <button class="btn" data-act="quit" type="button">Quit to title</button>
+        <button class="btn arcade-only" data-act="arcade" type="button">Back to arcade</button>
+      </nav>
+    </section>
+
+    <!-- game over -->
+    <section id="over" class="screen hidden" aria-label="Game over">
+      <h2 id="over-title">Game over</h2>
+      <div class="sub" id="over-why"></div>
+      <div class="stats" id="over-stats"></div>
+      <form id="name-form" class="name-form hidden" autocomplete="off">
+        <label for="name-input">New Top 10 score! Your name:</label>
+        <input id="name-input" maxlength="16" spellcheck="false" autocapitalize="characters" enterkeyhint="done">
+        <button class="btn primary" type="submit">Save</button>
+      </form>
+      <div id="over-msg" class="sub"></div>
+      <table class="score-table compact hidden" id="over-table"><tbody id="over-body"></tbody></table>
+      <nav class="menu row">
+        <button class="btn primary" data-act="again" type="button">Play again</button>
+        <button class="btn" data-act="quit" type="button">Title</button>
+        <button class="btn arcade-only" data-act="arcade" type="button">Back to arcade</button>
+      </nav>
+    </section>
+
+    <div id="toast" class="toast" role="status"></div>
+    <noscript><p class="noscript">Patch Tuesday needs JavaScript.</p></noscript>
+  </div>
+</body>
+</html>

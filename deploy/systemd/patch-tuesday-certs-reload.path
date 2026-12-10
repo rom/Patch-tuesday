@@ -1,0 +1,13 @@
+# Reloads patch-tuesday.service (SIGHUP) as soon as the certificate files change,
+# e.g. after a Let's Encrypt renewal. The server also checks the files
+# itself every tls.reloadInterval, so this unit is optional.
+[Unit]
+Description=Watch the Patch Tuesday TLS certificate
+
+[Path]
+PathChanged=/etc/patch-tuesday/tls/fullchain.pem
+PathChanged=/etc/patch-tuesday/tls/privkey.pem
+Unit=patch-tuesday-certs-reload.service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+{
+  "port": 8080,
+  "dataDir": "/var/lib/patch-tuesday",
+  "hardening": { "user": "patch-tuesday" },
+  "game": { "defaultDifficulty": "normal" }
+}

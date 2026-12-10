@@ -1,0 +1,51 @@
+## <summary>Patch Tuesday browser game server.</summary>
+
+########################################
+## <summary>
+##	Execute patch-tuesday in the patch-tuesday domain.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed to transition.</summary>
+## </param>
+#
+interface(`patch_tuesday_domtrans',`
+	gen_require(`
+		type patch_tuesday_t, patch_tuesday_exec_t;
+	')
+
+	corecmd_search_bin($1)
+	domtrans_pattern($1, patch_tuesday_exec_t, patch_tuesday_t)
+')
+
+########################################
+## <summary>
+##	Write ACME http-01 challenges for patch-tuesday (e.g. certbot).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`patch_tuesday_manage_acme',`
+	gen_require(`
+		type patch_tuesday_acme_t;
+	')
+
+	manage_files_pattern($1, patch_tuesday_acme_t, patch_tuesday_acme_t)
+	manage_dirs_pattern($1, patch_tuesday_acme_t, patch_tuesday_acme_t)
+')
+
+########################################
+## <summary>
+##	Read and replace the patch-tuesday TLS certificate (renewal hooks).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`patch_tuesday_manage_certs',`
+	gen_require(`
+		type patch_tuesday_cert_t;
+	')
+
+	manage_files_pattern($1, patch_tuesday_cert_t, patch_tuesday_cert_t)
+')

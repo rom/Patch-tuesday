@@ -1,0 +1,8 @@
+/usr/local/bin/patch-tuesday		--	gen_context(system_u:object_r:patch_tuesday_exec_t,s0)
+/usr/bin/patch-tuesday			--	gen_context(system_u:object_r:patch_tuesday_exec_t,s0)
+
+/etc/patch-tuesday(/.*)?			gen_context(system_u:object_r:patch_tuesday_etc_t,s0)
+/etc/patch-tuesday/tls(/.*)?			gen_context(system_u:object_r:patch_tuesday_cert_t,s0)
+
+/var/lib/patch-tuesday(/.*)?			gen_context(system_u:object_r:patch_tuesday_var_lib_t,s0)
+/var/lib/patch-tuesday-acme(/.*)?		gen_context(system_u:object_r:patch_tuesday_acme_t,s0)

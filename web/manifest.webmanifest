@@ -1,0 +1,11 @@
+{
+  "name": "Patch Tuesday",
+  "short_name": "Patch Tuesday",
+  "description": "Fit patches against falling vulnerabilities before the maintenance window closes.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#070b1c",
+  "theme_color": "#070b1c",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
