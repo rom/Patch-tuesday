@@ -1,0 +1,7 @@
+[Unit]
+Description=Reload the Patch Tuesday TLS certificate
+After=patch-tuesday.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl reload --no-block patch-tuesday.service

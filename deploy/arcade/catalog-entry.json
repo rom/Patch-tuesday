@@ -1,0 +1,32 @@
+{
+  "id": "patch-tuesday",
+  "title": "Patch Tuesday",
+  "tagline": "Patch it before the window closes",
+  "description": "A falling-block puzzle for sysadmins: vulnerabilities rain onto your servers and you fit patches over them before the maintenance window closes. Reboot patches clear whole rows but cost uptime, unpatched bugs get exploited and spread, and the CISO's patience keeps running out. 12 monthly levels, per-level music and six difficulties from Super Easy to Insane.",
+  "genre": "Puzzle",
+  "color": "#3fd0ff",
+  "cover": "patch-tuesday.jpg",
+  "players": "1",
+  "tags": ["falling blocks", "12 levels", "6 difficulties", "gamepad"],
+  "command": "patch-tuesday",
+  "args": ["-listen", "{address}", "-port", "{port}", "-data-dir", "{data}", "-trusted-proxies", "127.0.0.1/32,::1/128"],
+  "healthPath": "/healthz",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": ["/api/scores?difficulty=all"],
+    "list": "scores", "name": "name", "score": "score", "date": "date", "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    { "keys": "← →", "action": "Move patch" },
+    { "keys": "↓", "action": "Soft drop" },
+    { "keys": "Space", "action": "Hard drop" },
+    { "keys": "↑ / X", "action": "Rotate clockwise" },
+    { "keys": "Z", "action": "Rotate counter-clockwise" },
+    { "keys": "C", "action": "Hold (defer)" },
+    { "keys": "Esc / P", "action": "Pause" },
+    { "keys": "M", "action": "Music on/off" }
+  ],
+  "keys": { "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight", "a": "Space", "b": "KeyZ", "x": "KeyC", "y": "KeyX", "start": "KeyP", "select": "Escape" },
+  "source": { "repo": "https://github.com/rom/Patch-tuesday", "build": "make build", "install": ["bin/patch-tuesday:patch-tuesday"] }
+}

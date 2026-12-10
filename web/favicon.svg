@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe6ff"/><stop offset="1" stop-color="#2f7bff"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8aa0"/><stop offset="1" stop-color="#ff2f5f"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="#070b1c"/>
+  <rect x="8" y="34" width="11" height="11" rx="2" fill="url(#g)"/>
+  <rect x="20" y="34" width="11" height="11" rx="2" fill="url(#g)"/>
+  <rect x="32" y="34" width="11" height="11" rx="2" fill="url(#g)"/>
+  <rect x="20" y="22" width="11" height="11" rx="2" fill="url(#g)"/>
+  <rect x="8" y="46" width="11" height="11" rx="2" fill="#46f08a"/>
+  <rect x="20" y="46" width="11" height="11" rx="2" fill="#46f08a"/>
+  <rect x="44" y="46" width="11" height="11" rx="2" fill="#ffe14d"/>
+  <rect x="32" y="46" width="11" height="11" rx="2" fill="#ffe14d"/>
+  <rect x="44" y="34" width="11" height="11" rx="2" fill="#140a12" stroke="url(#r)" stroke-width="2"/>
+  <ellipse cx="49.5" cy="40.5" rx="2.4" ry="3.2" fill="#ff2f5f"/>
+  <path d="M46 38l-2-1.5M53 38l2-1.5M46 41.5h-2.5M53 41.5h2.5M46 44l-2 1.5M53 44l2 1.5" stroke="#ff2f5f" stroke-width="1.2" stroke-linecap="round"/>
+  <text x="32" y="16" font-family="Arial Black, sans-serif" font-size="11" font-weight="900" fill="#ffe14d" text-anchor="middle">TUE</text>
+</svg>

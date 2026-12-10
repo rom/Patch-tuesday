@@ -1,0 +1,55 @@
+{
+  "listen": "",
+  "port": 8443,
+  "dataDir": "/var/lib/patch-tuesday",
+  "logLevel": "info",
+  "logFormat": "text",
+  "accessLog": false,
+  "trustedProxies": [],
+  "frameAncestors": [],
+
+  "tls": {
+    "certFile": "/etc/patch-tuesday/tls/fullchain.pem",
+    "keyFile": "/etc/patch-tuesday/tls/privkey.pem",
+    "redirectPort": 8080,
+    "publicPort": 0,
+    "acmeWebroot": "/var/lib/patch-tuesday-acme",
+    "hsts": true,
+    "reloadInterval": "5m"
+  },
+
+  "hardening": {
+    "user": "patch-tuesday",
+    "noNewPrivs": true,
+    "dropCapabilities": true,
+    "landlock": true,
+    "seccomp": true,
+    "strict": false
+  },
+
+  "scores": {
+    "perTable": 10,
+    "minRound": "3s",
+    "maxRound": "6h",
+    "pointsPerSecond": 6000
+  },
+
+  "rateLimit": {
+    "perMinute": 30,
+    "burst": 10
+  },
+
+  "game": {
+    "title": "Patch Tuesday",
+    "defaultDifficulty": "normal",
+    "defaultTheme": "auto",
+    "quality": "auto",
+    "unlockAll": false,
+    "music": true,
+    "sounds": true,
+    "attractMode": true,
+    "windowScale": 1.0,
+    "patienceScale": 1.0,
+    "rebootChance": 1.0
+  }
+}
