@@ -14,6 +14,8 @@ import { LEVEL_COUNT, level as levelInfo, SEVERITIES } from './levels.js';
 import { THEMES, BLOCK_STYLES, theme, look } from './themes.js';
 import { drawCiso, quote, mood } from './ciso.js';
 import * as S from './settings.js';
+import { t, pickLang, setLang, liveText, locale, onLang } from './i18n.js';
+import { mountFlags, showFlags } from './flags.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -60,6 +62,7 @@ let lastTick = -1;
 // ------------------------------------------------------------------ boot
 
 async function boot() {
+  setLang(pickLang(S.load().lang)); // before the page is filled in
   if (inArcade) app.classList.add('in-arcade');
   try {
     const c = await api.config();
@@ -69,6 +72,10 @@ async function boot() {
   $('#version').textContent = cfg.version ? 'v' + cfg.version : '';
   settings = S.load(cfg);
   progress = S.loadProgress();
+  mountFlags((code) => {
+    settings.lang = code;
+    S.save(settings);
+  });
   renderer = new Renderer(canvas);
   renderer.setQuality(settings.quality);
   input = new Input(settings);
@@ -104,6 +111,7 @@ async function boot() {
   }
   setupMenus();
   setupInput();
+  onLang(refreshTexts);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       if (mode === 'play') pause();
@@ -124,6 +132,24 @@ async function boot() {
   if (framed) try { window.focus(); } catch { /* ignore */ }
   lastT = performance.now();
   requestAnimationFrame(loop);
+}
+
+// refreshTexts writes the generated text of the open screen and the HUD again.
+function refreshTexts() {
+  const root = $('#' + (stack[stack.length - 1] || 'title'));
+  const at = focusables(root).indexOf(document.activeElement);
+  applySettings();
+  layout();
+  updateTitle();
+  if (root.id === 'levels') buildLevelGrid();
+  if (root.id === 'scores') showScores(scoreDiff);
+  if (root.id === 'help') buildHelp();
+  if (root.id === 'settings') {
+    input.capture = null;
+    buildSettings();
+  }
+  if (overList) fillScores($('#over-body'), overList.scores, overList.rank - 1, false);
+  if (at >= 0) focusables(root)[at]?.focus({ preventScroll: true });
 }
 
 // ------------------------------------------------------------------ layout
@@ -163,6 +189,10 @@ function layout() {
   const hud = $('#hud');
   const touch = buttonsOn() && (mode === 'play' || mode === 'paused');
   const tall = W / H < 0.82;
+  const flags = mode !== 'play';
+  showFlags(flags);
+  app.classList.toggle('flags-on', flags);
+  const flagsH = flags ? 44 : 0; // the flags are above the portrait HUD
   const panels = {
     hold: $('#p-hold'), score: $('#p-score'), goal: $('#p-goal'), feed: $('#p-feed'),
     next: $('#p-next'), window: $('#p-window'), uptime: $('#p-uptime'), ciso: $('#p-ciso'),
@@ -202,13 +232,13 @@ function layout() {
   } else {
     const bottomBar = touch ? tb + 22 : 10;
     const side = 3.1;
-    c = Math.floor(Math.min((W - 14) / (COLS + side + 1.1), (H - bottomBar - 12) / (ROWS + 4.6)));
+    c = Math.floor(Math.min((W - 14) / (COLS + side + 1.1), (H - bottomBar - 12 - flagsH) / (ROWS + 4.6)));
     c = Math.max(8, c);
     document.documentElement.style.setProperty('--c', c + 'px');
     const total = (COLS + side + 0.9) * c;
     bx = Math.round((W - total) / 2 + c * 0.45);
     const stripH = 3.2 * c;
-    by = Math.round(Math.max(stripH + c * 1.1, (H - bottomBar - ROWS * c) / 2 + stripH * 0.5));
+    by = Math.round(Math.max(flagsH + stripH + c * 1.1, (H - bottomBar - ROWS * c) / 2 + stripH * 0.5));
     if (by + ROWS * c + c * 0.6 > H - bottomBar) by = Math.round(H - bottomBar - ROWS * c - c * 0.6);
     const left = bx - c * 0.42;
     const width = total - c * 0.05;
@@ -243,7 +273,7 @@ function layout() {
     hb.style.top = '';
     hb.style.right = '';
   }
-  $('#p-window h4').textContent = tall ? 'Window' : 'Maintenance window';
+  $('#p-window h4').textContent = tall ? t('Window') : t('Maintenance window');
   if (!tall) for (const p of Object.values(panels)) p.style.height = '';
   layoutInfo = { tall, c, bx, by };
   renderer.setLayout({ bx, by, c });
@@ -374,12 +404,14 @@ function focusables(root) {
 }
 
 function updateTitle() {
-  $('#title-diff').textContent = difficulty(settings.difficulty).name;
+  $('#title-diff').textContent = t(difficulty(settings.difficulty).name);
   const k = settings.keys;
   const L = S.keyLabel;
   $('#title-hint').textContent = buttonsOn()
-    ? 'Swipe to move · tap to rotate · flick down to drop'
-    : `${L(k.left[0])} ${L(k.right[0])} move · ${L(k.rotateCW[0])} rotate · ${L(k.hardDrop[0])} drop · ${L(k.hold[0])} hold · ${L(k.pause[0])} pause`;
+    ? t('Swipe to move · tap to rotate · flick down to drop')
+    : t('{move} move · {rotate} rotate · {drop} drop · {hold} hold · {pause} pause', {
+      move: `${L(k.left[0])} ${L(k.right[0])}`, rotate: L(k.rotateCW[0]), drop: L(k.hardDrop[0]), hold: L(k.hold[0]), pause: L(k.pause[0]),
+    });
 }
 
 function cycleDifficulty(dir) {
@@ -388,16 +420,16 @@ function cycleDifficulty(dir) {
   S.save(settings);
   updateTitle();
   audio.play('uimove');
-  toast(difficulty(settings.difficulty).blurb);
+  toast(t(difficulty(settings.difficulty).blurb));
 }
 
 let toastT = 0;
 function toast(msg, ms = 2400) {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('show');
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
   clearTimeout(toastT);
-  toastT = setTimeout(() => t.classList.remove('show'), ms);
+  toastT = setTimeout(() => el.classList.remove('show'), ms);
 }
 
 function maxUnlocked() {
@@ -409,7 +441,7 @@ function buildLevelGrid() {
   const g = $('#level-grid');
   g.innerHTML = '';
   const max = maxUnlocked();
-  $('#levels-sub').textContent = `${difficulty(settings.difficulty).name} · ${max} of ${LEVEL_COUNT} months unlocked`;
+  $('#levels-sub').textContent = `${t(difficulty(settings.difficulty).name)} · ${t('{n} of {total} months unlocked', { n: max, total: LEVEL_COUNT })}`;
   for (let n = 1; n <= LEVEL_COUNT; n++) {
     const lv = levelInfo(n);
     const b = document.createElement('button');
@@ -417,10 +449,10 @@ function buildLevelGrid() {
     b.className = 'lvl' + (n > max ? ' locked' : '');
     b.style.setProperty('--wc', lv.pal.bg1);
     b.innerHTML = '<span class="n"></span><span class="nm"></span><span class="env"></span><span class="meta"></span>';
-    b.querySelector('.n').textContent = `MONTH ${n}`;
-    b.querySelector('.nm').textContent = lv.month;
-    b.querySelector('.env').textContent = lv.env;
-    b.querySelector('.meta').textContent = `Patch ${lv.target} · SLA ${lv.sla}%${lv.zeroDay ? ' · zero-days' : ''}`;
+    b.querySelector('.n').textContent = t('MONTH {n}', { n });
+    b.querySelector('.nm').textContent = t(lv.month);
+    b.querySelector('.env').textContent = t(lv.env);
+    b.querySelector('.meta').textContent = t('Patch {n} · SLA {sla}%', { n: lv.target, sla: lv.sla }) + (lv.zeroDay ? ' · ' + t('zero-days') : '');
     if (n > max) b.disabled = true;
     b.addEventListener('click', () => {
       if (n > max) return;
@@ -431,14 +463,17 @@ function buildLevelGrid() {
   }
 }
 
+let scoreDiff = 'normal'; // the table shown
+let overList = null; // the table on the game over screen
 async function showScores(d = settings.difficulty) {
+  scoreDiff = d;
   const tabs = $('#score-tabs');
   tabs.innerHTML = '';
   for (const x of DIFFICULTIES) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'tab' + (x.id === d ? ' active' : '');
-    b.textContent = x.name;
+    b.textContent = t(x.name);
     b.addEventListener('click', () => {
       audio.play('uimove');
       showScores(x.id);
@@ -446,12 +481,12 @@ async function showScores(d = settings.difficulty) {
     tabs.appendChild(b);
   }
   const body = $('#score-body');
-  body.innerHTML = '<tr><td colspan="7" class="empty">Loading…</td></tr>';
+  body.innerHTML = `<tr><td colspan="7" class="empty">${t('Loading…')}</td></tr>`;
   try {
     const r = await api.scores(d);
     fillScores(body, r.scores || [], -1, true);
   } catch {
-    body.innerHTML = '<tr><td colspan="7" class="empty">The score server cannot be reached.</td></tr>';
+    body.innerHTML = `<tr><td colspan="7" class="empty">${t('The score server cannot be reached.')}</td></tr>`;
   }
 }
 
@@ -462,16 +497,16 @@ function fmtUptime(u) {
 function fillScores(body, list, highlight, full) {
   body.innerHTML = '';
   if (!list.length) {
-    body.innerHTML = '<tr><td colspan="7" class="empty">No scores yet. Be the first admin on the board!</td></tr>';
+    body.innerHTML = `<tr><td colspan="7" class="empty">${t('No scores yet. Be the first admin on the board!')}</td></tr>`;
     return;
   }
   list.forEach((e, i) => {
     const tr = document.createElement('tr');
     if (i === highlight) tr.className = 'me';
-    const month = levelInfo(e.level).month.slice(0, 3) + (e.completed ? ' ✓' : '');
+    const month = t(levelInfo(e.level).month).slice(0, 3) + (e.completed ? ' ✓' : '');
     const cells = full
-      ? [i + 1, e.name, e.score.toLocaleString(), month, e.patched || 0, fmtUptime(e.uptime), new Date(e.date).toLocaleDateString()]
-      : [i + 1, e.name, e.score.toLocaleString(), month];
+      ? [i + 1, e.name, e.score.toLocaleString(locale()), month, e.patched || 0, fmtUptime(e.uptime), new Date(e.date).toLocaleDateString(locale())]
+      : [i + 1, e.name, e.score.toLocaleString(locale()), month];
     const cls = full ? ['', '', 'r', 'r', 'r hide-s', 'r hide-s', 'r hide-m'] : ['', '', 'r', 'r'];
     cells.forEach((v, k) => {
       const td = document.createElement('td');
@@ -488,7 +523,7 @@ function buildSettings() {
   grid.innerHTML = '';
   for (const a of S.ACTIONS) {
     const name = document.createElement('span');
-    name.textContent = a.name;
+    name.textContent = t(a.name);
     grid.appendChild(name);
     for (let slot = 0; slot < 2; slot++) {
       const b = document.createElement('button');
@@ -497,7 +532,7 @@ function buildSettings() {
       b.textContent = S.keyLabel(settings.keys[a.id][slot]);
       b.addEventListener('click', () => {
         b.classList.add('wait');
-        b.textContent = 'press…';
+        b.textContent = t('press…');
         input.capture = (code) => {
           b.classList.remove('wait');
           if (code === 'Escape' && a.id !== 'pause') {
@@ -526,26 +561,26 @@ function buildSettings() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn small';
-    b.textContent = p.name;
+    b.textContent = t(p.name);
     b.addEventListener('click', () => {
       settings.keys = JSON.parse(JSON.stringify(p.keys));
       saveSettings();
       buildSettings();
       updateTitle();
-      toast(`Keys: ${p.name}`);
+      toast(t('Keys: {name}', { name: t(p.name) }));
     });
     pr.appendChild(b);
     void id;
   }
   const th = $('#set-theme');
   th.innerHTML = '';
-  for (const t of THEMES) th.add(new Option(t.name, t.id));
+  for (const x of THEMES) th.add(new Option(t(x.name), x.id));
   const st = $('#set-style');
   st.innerHTML = '';
-  for (const s of BLOCK_STYLES) st.add(new Option(s.name, s.id));
+  for (const s of BLOCK_STYLES) st.add(new Option(t(s.name), s.id));
   const sd = $('#set-diff');
   sd.innerHTML = '';
-  for (const d of DIFFICULTIES) sd.add(new Option(d.name, d.id));
+  for (const d of DIFFICULTIES) sd.add(new Option(t(d.name), d.id));
   for (const el of $$('[data-set]')) {
     const k = el.dataset.set;
     if (el.type === 'checkbox') el.checked = !!settings[k];
@@ -557,7 +592,7 @@ function buildSettings() {
 function updateOutputs() {
   for (const o of $$('[data-out]')) {
     const k = o.dataset.out;
-    o.textContent = k === 'hudScale' ? Math.round(settings[k] * 100) + '%' : k === 'arr' && settings.arr === 0 ? 'instant' : settings[k] + ' ms';
+    o.textContent = k === 'hudScale' ? Math.round(settings[k] * 100) + '%' : k === 'arr' && settings.arr === 0 ? t('instant') : settings[k] + ' ms';
   }
 }
 
@@ -569,7 +604,7 @@ function buildHelp() {
     const kb = document.createElement('kbd');
     kb.textContent = k;
     const li = document.createElement('li');
-    li.textContent = a.name;
+    li.textContent = t(a.name);
     ul.append(kb, li);
   }
 }
@@ -599,7 +634,7 @@ function setupMenus() {
       case 'quit': quitToTitle(); break;
       case 'again': startGame(game ? game.startLevel : 1); break;
       case 'reset-keys': settings.keys = JSON.parse(JSON.stringify(S.DEFAULT_KEYS)); saveSettings(); buildSettings(); updateTitle(); break;
-      case 'reset-progress': progress = {}; S.saveProgress(progress); toast('Unlocked months reset'); break;
+      case 'reset-progress': progress = {}; S.saveProgress(progress); toast(t('Unlocked months reset')); break;
       default: break;
     }
   });
@@ -615,9 +650,9 @@ function setupMenus() {
       if (k === 'difficulty') updateTitle();
     });
   }
-  $$('#set-tabs .tab').forEach((t) => t.addEventListener('click', () => {
-    $$('#set-tabs .tab').forEach((x) => x.classList.toggle('active', x === t));
-    $$('.set-page').forEach((p) => p.classList.toggle('hidden', p.dataset.page !== t.dataset.tab));
+  $$('#set-tabs .tab').forEach((tab) => tab.addEventListener('click', () => {
+    $$('#set-tabs .tab').forEach((x) => x.classList.toggle('active', x === tab));
+    $$('.set-page').forEach((p) => p.classList.toggle('hidden', p.dataset.page !== tab.dataset.tab));
     audio.play('uimove');
   }));
   $('#btn-pause').addEventListener('click', () => (mode === 'play' ? pause() : mode === 'paused' ? resume() : null));
@@ -631,7 +666,7 @@ function setupMenus() {
 function toggleMusic() {
   settings.music = !settings.music;
   saveSettings();
-  toast(settings.music ? 'Music on' : 'Music off', 1000);
+  toast(settings.music ? t('Music on') : t('Music off'), 1000);
 }
 
 function setupInput() {
@@ -679,7 +714,7 @@ function setupInput() {
       const top = stack[stack.length - 1];
       const tabs = $$('.tab', $('#' + top));
       if (!tabs.length) return;
-      const i = tabs.findIndex((t) => t.classList.contains('active'));
+      const i = tabs.findIndex((x) => x.classList.contains('active'));
       tabs[(i + (d === 'nexttab' ? 1 : -1) + tabs.length) % tabs.length].click();
       return;
     }
@@ -873,7 +908,7 @@ function quitToTitle() {
 }
 
 function clearPending() {
-  for (const t of pending) clearTimeout(t);
+  for (const id of pending) clearTimeout(id);
   pending = [];
 }
 
@@ -898,27 +933,38 @@ function endGame(leaving, silent = false) {
   input.playing = false;
   layout();
   const won = game.state === 'won';
-  $('#over-title').textContent = won ? 'A year without a breach!' : game.reason === 'fired' ? 'You\'re fired!' : 'System down!';
-  $('#over-why').textContent = won ? 'Every Patch Tuesday of the year is done. Happy holidays.'
-    : game.reason === 'fired' ? 'The CISO ran out of patience.' : 'The rack overflowed and production went down.';
+  const fired = game.reason === 'fired';
+  liveText($('#over-title'), () => (won ? t('A year without a breach!') : fired ? t('You\'re fired!') : t('System down!')));
+  liveText($('#over-why'), () => (won ? t('Every Patch Tuesday of the year is done. Happy holidays.')
+    : fired ? t('The CISO ran out of patience.') : t('The rack overflowed and production went down.')));
   const st = $('#over-stats');
   st.innerHTML = '';
   const up = res.uptime / 100;
-  for (const [k, v] of [['Score', res.score.toLocaleString()], ['Month', levelInfo(res.level).month], ['Patched', res.patched], ['Rows', res.lines], ['Reboots', res.reboots], ['Uptime', up.toFixed(2) + '%'], ['Difficulty', game.diff.name]]) {
+  const diffName = game.diff.name;
+  for (const [k, v] of [
+    [() => t('Score'), () => res.score.toLocaleString(locale())],
+    [() => t('Month'), () => t(levelInfo(res.level).month)],
+    [() => t('Patched'), () => res.patched],
+    [() => t('Rows'), () => res.lines],
+    [() => t('Reboots'), () => res.reboots],
+    [() => t('Uptime'), () => up.toFixed(2) + '%'],
+    [() => t('Difficulty'), () => t(diffName)],
+  ]) {
     const d = document.createElement('div');
     d.className = 'stat';
     d.innerHTML = '<div class="k"></div><div class="v"></div>';
-    d.firstChild.textContent = k;
-    d.lastChild.textContent = String(v);
+    liveText(d.firstChild, k);
+    liveText(d.lastChild, v);
     st.appendChild(d);
   }
-  $('#over-msg').textContent = '';
+  liveText($('#over-msg'), null);
+  overList = null;
   $('#over-table').classList.add('hidden');
   $('#name-form').classList.add('hidden');
   game.final = res;
   showScreen('over');
   if (res.score <= 0 || !token) {
-    if (!token && res.score > 0) $('#over-msg').textContent = 'The score server could not be reached; this score is not recorded.';
+    if (!token && res.score > 0) liveText($('#over-msg'), () => t('The score server could not be reached; this score is not recorded.'));
     return;
   }
   api.scores(res.difficulty).then((r) => {
@@ -930,7 +976,7 @@ function endGame(leaving, silent = false) {
       inp.value = settings.name || '';
       setTimeout(() => { inp.focus(); inp.select(); }, 50);
     } else {
-      $('#over-msg').textContent = 'Not quite a Top 10 score this time.';
+      liveText($('#over-msg'), () => t('Not quite a Top 10 score this time.'));
       submitScore(settings.name || 'Admin', true);
     }
   }).catch(() => submitScore(settings.name || 'Admin', true));
@@ -948,15 +994,17 @@ async function submitScore(name, quiet = false) {
     const r = await api.submit({ name: clean, ...game.final, token });
     if (!quiet) {
       $('#name-form').classList.add('hidden');
-      $('#over-msg').textContent = r.accepted ? `Rank ${r.rank} on ${difficulty(game.final.difficulty).name}!` : 'Not quite a Top 10 score this time.';
-      fillScores($('#over-body'), r.scores || [], r.rank - 1, false);
+      const diff = difficulty(game.final.difficulty).name;
+      liveText($('#over-msg'), () => (r.accepted ? t('Rank {n} on {difficulty}!', { n: r.rank, difficulty: t(diff) }) : t('Not quite a Top 10 score this time.')));
+      overList = { scores: r.scores || [], rank: r.rank };
+      fillScores($('#over-body'), overList.scores, r.rank - 1, false);
       $('#over-table').classList.remove('hidden');
       const f = focusables($('#over'))[0];
       if (f) f.focus();
     }
   } catch (e) {
     if (!quiet) {
-      $('#over-msg').textContent = 'The score could not be saved: ' + e.message;
+      liveText($('#over-msg'), () => t('The score could not be saved: {error}', { error: t(e.message) }));
       $('#name-form').classList.add('hidden');
     }
   }
@@ -969,7 +1017,7 @@ function say(kind, prio = 1) {
   if (clock - lastQuoteAt < 3 && prio <= bubblePrio && bubbleT > 0) return;
   if (clock - lastQuoteAt < 1.2 && prio < 3) return;
   const b = $('#h-bubble');
-  b.textContent = quote(kind);
+  b.textContent = t(quote(kind));
   b.classList.remove('hidden');
   b.classList.toggle('angry', ['exploit', 'rebootBad', 'missed', 'furious', 'angry', 'fired', 'crash', 'critical', 'zeroday'].includes(kind));
   b.style.animation = 'none';
@@ -1021,9 +1069,9 @@ function handleEvents(evs, isDemo = false) {
         buildNextList();
         game.freeze = 2.2;
         const lv = e.lv;
-        banner(`Month ${e.n} of ${LEVEL_COUNT} · ${game.diff.name}`, lv.month.toUpperCase(), lv.env, [
-          ['Patch', `${lv.target} vulnerabilities`], ['Window', fmtTime(game.windowMax)], ['SLA', lv.sla.toFixed(2) + '%'],
-        ], lv.tip, 2600);
+        banner(`${t('Month {n} of {total}', { n: e.n, total: LEVEL_COUNT })} · ${t(game.diff.name)}`, t(lv.month).toUpperCase(), t(lv.env), [
+          [t('Patch'), t('{n} vulnerabilities', { n: lv.target })], [t('Window'), fmtTime(game.windowMax)], [t('SLA'), lv.sla.toFixed(2) + '%'],
+        ], t(lv.tip), 2600);
         say('start', 1);
         lastTick = -1;
         break;
@@ -1073,14 +1121,14 @@ function handleEvents(evs, isDemo = false) {
       case 'zerodaywarn':
         audio.play('zeroday');
         say('zeroday', 3);
-        toast('⚠ Zero-day! A legacy row is coming up from below', 2200);
+        toast(t('⚠ Zero-day! A legacy row is coming up from below'), 2200);
         break;
       case 'zeroday': audio.play('push'); input.rumble(0.8, 250); break;
       case 'windowlow': audio.play('windowlow'); say('window', 2); break;
       case 'windowmissed':
         audio.play('missed');
         say('missed', 3);
-        toast(`Window missed! Emergency change: ${fmtTime(game.window)} to finish`, 3000);
+        toast(t('Window missed! Emergency change: {time} to finish', { time: fmtTime(game.window) }), 3000);
         break;
       case 'patience':
         audio.play('patience');
@@ -1095,11 +1143,13 @@ function handleEvents(evs, isDemo = false) {
           S.saveProgress(progress);
         }
         const st = e.stats;
-        banner(e.last ? 'Final month complete' : `Month ${e.n} complete`, `${e.lv.month.toUpperCase()} PATCHED`, `${st.patched} vulnerabilities fixed · ${st.lines} rows · ${st.reboots} reboot${st.reboots === 1 ? '' : 's'}`, [
-          ['Window bonus', '+' + e.windowBonus.toLocaleString()],
-          [`SLA ${e.uptime.toFixed(2)}% / ${e.sla}%`, e.slaBonus ? '+' + e.slaBonus.toLocaleString() : 'missed'],
-          ['CISO mood bonus', '+' + e.patienceBonus.toLocaleString()],
-        ], e.last ? '' : `Next: ${levelInfo(e.n + 1).month} · ${levelInfo(e.n + 1).env}`, 3800);
+        const sums = { patched: st.patched, rows: st.lines, n: st.reboots };
+        banner(e.last ? t('Final month complete') : t('Month {n} complete', { n: e.n }), t('{month} PATCHED', { month: t(e.lv.month).toUpperCase() }),
+          st.reboots === 1 ? t('{patched} vulnerabilities fixed · {rows} rows · {n} reboot', sums) : t('{patched} vulnerabilities fixed · {rows} rows · {n} reboots', sums), [
+          [t('Window bonus'), '+' + e.windowBonus.toLocaleString(locale())],
+          [`SLA ${e.uptime.toFixed(2)}% / ${e.sla}%`, e.slaBonus ? '+' + e.slaBonus.toLocaleString(locale()) : t('missed')],
+          [t('CISO mood bonus'), '+' + e.patienceBonus.toLocaleString(locale())],
+        ], e.last ? '' : t('Next: {month} · {env}', { month: t(levelInfo(e.n + 1).month), env: t(levelInfo(e.n + 1).env) }), 3800);
         later(4000, () => {
           if (game && game.state === 'clear') game.nextLevel();
         });
@@ -1166,10 +1216,10 @@ function buildNextList() {
 function updateHud(dt) {
   const g = game;
   if (!g) return;
-  setText('h-month', g.lv.month);
-  setText('h-env', g.lv.env);
-  setText('h-score', g.score.toLocaleString());
-  setText('h-hi', Math.max(hiScore, g.score).toLocaleString());
+  setText('h-month', t(g.lv.month));
+  setText('h-env', t(g.lv.env));
+  setText('h-score', g.score.toLocaleString(locale()));
+  setText('h-hi', Math.max(hiScore, g.score).toLocaleString(locale()));
   setText('h-lines', String(g.lines));
   setText('h-patched', String(g.patched));
   setText('h-target', String(g.target));
@@ -1183,8 +1233,8 @@ function updateHud(dt) {
     counts.forEach((n, i) => {
       const b = document.createElement('i');
       b.className = 's' + i + (n ? '' : ' zero');
-      b.textContent = 'LMHC'[i] + n;
-      b.title = `${SEVERITIES[i].name}: ${n} open`;
+      b.textContent = t(SEVERITIES[i].name)[0] + n;
+      b.title = t('{severity}: {n} open', { severity: t(SEVERITIES[i].name), n });
       el.appendChild(b);
     });
   }
@@ -1203,7 +1253,7 @@ function updateHud(dt) {
   setStyle('h-patience', 'width', g.patience.toFixed(1) + '%');
   setStyle('h-patience', '--w', String(Math.max(1, (10000 / Math.max(1, g.patience)).toFixed(0))));
   const m = mood(g.patience);
-  setText('h-mood', `${m.name} · ${Math.round(g.patience)}%`);
+  setText('h-mood', `${t(m.name)} · ${Math.round(g.patience)}%`);
   setClass('h-mood', 'angry', g.patience < 25);
 
   // window ticks during the last ten seconds
@@ -1216,11 +1266,10 @@ function updateHud(dt) {
   }
 
   // previews
-  const t = clock;
-  renderer.drawMini($('#c-hold'), g.hold, t, g.holdUsed);
+  renderer.drawMini($('#c-hold'), g.hold, clock, g.holdUsed);
   const cs = $$('#next-list canvas');
-  cs.forEach((c, i) => renderer.drawMini(c, g.queue[i], t));
-  drawCiso($('#c-ciso'), g.patience, t, talkT > 0 ? Math.abs(Math.sin(t * 18)) : 0, renderer.dpr);
+  cs.forEach((c, i) => renderer.drawMini(c, g.queue[i], clock));
+  drawCiso($('#c-ciso'), g.patience, clock, talkT > 0 ? Math.abs(Math.sin(clock * 18)) : 0, renderer.dpr);
   if (bubbleT > 0) {
     bubbleT -= dt;
     if (bubbleT <= 0) $('#h-bubble').classList.add('hidden');
@@ -1237,7 +1286,7 @@ function updateHud(dt) {
     if (!list.length) {
       const li = document.createElement('li');
       li.className = 'empty';
-      li.textContent = 'All clear.';
+      li.textContent = t('All clear.');
       ol.appendChild(li);
     }
     for (const v of list) {
@@ -1246,7 +1295,7 @@ function updateHud(dt) {
       li.style.color = curLook.sev[v.sev];
       li.innerHTML = '<i class="sev"></i><span class="id"></span><span class="t"><b></b></span>';
       li.querySelector('.sev').className = 'sev s' + v.sev;
-      li.querySelector('.sev').textContent = 'LMHC'[v.sev];
+      li.querySelector('.sev').textContent = t(SEVERITIES[v.sev].name)[0];
       li.querySelector('.id').textContent = v.id;
       li.querySelector('.t b').style.width = Math.max(0, (100 * v.life) / v.max).toFixed(0) + '%';
       ol.appendChild(li);

@@ -279,8 +279,8 @@ html:not(.in-arcade) .arcade-only, #app:not(.in-arcade) .arcade-only { display: 
 }
 .lvl .n { font: 900 0.75em Orbitron, sans-serif; color: var(--dim); letter-spacing: 0.15em; }
 .lvl .nm { display: block; font: 800 1.05em Orbitron, sans-serif; margin: 0.15em 0; }
-.lvl .env { margin: 0; }
-.lvl .meta { font-size: 0.7em; color: var(--dim); }
+.lvl .env { display: block; margin: 0; }
+.lvl .meta { display: block; font-size: 0.7em; color: var(--dim); }
 .lvl.locked { opacity: 0.35; cursor: not-allowed; }
 .lvl.locked::after { content: '🔒'; position: absolute; right: 0.6em; top: 0.5em; }
 
@@ -354,3 +354,15 @@ html.light .opt input[type=text], html.light .opt select, html.light .name-form 
 }
 html.still .logo h1::before, html.still .logo h1::after { animation: none; }
 html.still .screen, html.still .banner { animation: none; }
+
+/* The language flags (flags.css) have the top right corner: the buttons
+   move left of them, tall narrow panels end below them and others leave
+   room beside them. */
+.flags-on .hud-buttons { right: calc(max(8px, env(safe-area-inset-right)) + 86px); }
+html.light #lang-flags button[aria-checked="true"] svg { outline-color: #142038; }
+@media (orientation: portrait) {
+  .screen { max-height: calc(100% - 2 * env(safe-area-inset-top, 0px) - 104px); }
+}
+@media (orientation: landscape) {
+  .screen, .screen.wide, #title { max-width: calc(100vw - 2 * env(safe-area-inset-right, 0px) - 184px); }
+}

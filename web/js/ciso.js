@@ -1,25 +1,27 @@
 // The CISO: a small animated portrait whose mood follows the patience
 // meter, and the lines they say.
 
+import { N_ } from './i18n.js';
+
 const TAU = Math.PI * 2;
 
 export const QUOTES = {
-  start: ['Patch Tuesday. Again.', 'Let\'s keep prod up this time.', 'The auditors are watching.', 'Remember: no surprises.', 'I promised the board zero findings.'],
-  patched: ['Good. Next.', 'That\'s what I like to see.', 'Ship it.', 'Nice catch.', 'One less thing on my list.', 'Put that in the report.'],
-  critical: ['Critical? CRITICAL?!', 'Why is that red?', 'Fix that before it hits the news.', 'That one\'s on the CVE feed already.'],
-  exploit: ['We\'re on the news, aren\'t we.', 'Who left that open?!', 'Call legal.', 'I\'m drafting the breach notice.', 'Lateral movement. Wonderful.'],
-  reboot: ['Who approved this reboot?', 'Was there a change ticket?', 'Downtime. Great.', 'Users are calling the helpdesk.'],
-  rebootBad: ['We blew the SLA!', 'Another reboot? Seriously?', 'Sales will hear about this.'],
-  quad: ['Now THAT is a deployment.', 'Four in one go? Promotion material.', 'Beautiful change window.'],
-  window: ['Ten seconds left in the window!', 'Wrap it up!', 'The window is closing!'],
-  missed: ['We missed the window.', 'Emergency change. Again.', 'The CAB will hear about this.'],
-  zeroday: ['Zero-day incoming!', 'It\'s in the wild!', 'Drop everything!'],
-  angry: ['My patience is wearing thin.', 'Do I need to escalate this?', 'I have a board meeting in an hour.'],
-  furious: ['One more and you\'re done.', 'I\'m updating my LinkedIn.', 'This is a resume-generating event.'],
-  levelclear: ['Window closed. Nicely done.', 'Change completed successfully.', 'Green across the board.', 'Drinks are on me. Not really.'],
-  fired: ['Clear your desk.', 'You\'re fired.', 'Security will escort you out.'],
-  crash: ['Prod is DOWN!', 'Everything is on fire.', 'Blue screens everywhere!'],
-  victory: ['A whole year without a breach. Unbelievable.', 'You\'ve earned the holidays.'],
+  start: [N_('Patch Tuesday. Again.'), N_('Let\'s keep prod up this time.'), N_('The auditors are watching.'), N_('Remember: no surprises.'), N_('I promised the board zero findings.')],
+  patched: [N_('Good. Next.'), N_('That\'s what I like to see.'), N_('Ship it.'), N_('Nice catch.'), N_('One less thing on my list.'), N_('Put that in the report.')],
+  critical: [N_('Critical? CRITICAL?!'), N_('Why is that red?'), N_('Fix that before it hits the news.'), N_('That one\'s on the CVE feed already.')],
+  exploit: [N_('We\'re on the news, aren\'t we.'), N_('Who left that open?!'), N_('Call legal.'), N_('I\'m drafting the breach notice.'), N_('Lateral movement. Wonderful.')],
+  reboot: [N_('Who approved this reboot?'), N_('Was there a change ticket?'), N_('Downtime. Great.'), N_('Users are calling the helpdesk.')],
+  rebootBad: [N_('We blew the SLA!'), N_('Another reboot? Seriously?'), N_('Sales will hear about this.')],
+  quad: [N_('Now THAT is a deployment.'), N_('Four in one go? Promotion material.'), N_('Beautiful change window.')],
+  window: [N_('Ten seconds left in the window!'), N_('Wrap it up!'), N_('The window is closing!')],
+  missed: [N_('We missed the window.'), N_('Emergency change. Again.'), N_('The CAB will hear about this.')],
+  zeroday: [N_('Zero-day incoming!'), N_('It\'s in the wild!'), N_('Drop everything!')],
+  angry: [N_('My patience is wearing thin.'), N_('Do I need to escalate this?'), N_('I have a board meeting in an hour.')],
+  furious: [N_('One more and you\'re done.'), N_('I\'m updating my LinkedIn.'), N_('This is a resume-generating event.')],
+  levelclear: [N_('Window closed. Nicely done.'), N_('Change completed successfully.'), N_('Green across the board.'), N_('Drinks are on me. Not really.')],
+  fired: [N_('Clear your desk.'), N_('You\'re fired.'), N_('Security will escort you out.')],
+  crash: [N_('Prod is DOWN!'), N_('Everything is on fire.'), N_('Blue screens everywhere!')],
+  victory: [N_('A whole year without a breach. Unbelievable.'), N_('You\'ve earned the holidays.')],
 };
 
 export function quote(kind, r = Math.random) {
@@ -28,11 +30,11 @@ export function quote(kind, r = Math.random) {
 }
 
 export function mood(p) {
-  if (p > 70) return { id: 'calm', name: 'Calm' };
-  if (p > 45) return { id: 'wary', name: 'Concerned' };
-  if (p > 25) return { id: 'annoyed', name: 'Annoyed' };
-  if (p > 10) return { id: 'angry', name: 'Angry' };
-  return { id: 'furious', name: 'Furious' };
+  if (p > 70) return { id: 'calm', name: N_('Calm') };
+  if (p > 45) return { id: 'wary', name: N_('Concerned') };
+  if (p > 25) return { id: 'annoyed', name: N_('Annoyed') };
+  if (p > 10) return { id: 'angry', name: N_('Angry') };
+  return { id: 'furious', name: N_('Furious') };
 }
 
 // drawCiso draws the portrait for a patience of p (0-100) at time t.
