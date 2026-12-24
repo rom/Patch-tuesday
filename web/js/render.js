@@ -4,6 +4,8 @@
 // scaled by the device pixel ratio; the board itself is drawn into its own
 // layer first so that it can be squeezed (reboot) and glitched (exploit).
 
+import { t as tr, locale } from './i18n.js';
+import { SEVERITIES } from './levels.js';
 import { COLS, ROWS, HIDDEN, TOTAL } from './game.js';
 import { SHAPES, boxSize } from './pieces.js';
 import { drawItem, drawLegacy } from './items.js';
@@ -287,7 +289,7 @@ export class Renderer {
         c.font = `800 ${Math.round(s * 0.22)}px Orbitron, Inter, sans-serif`;
         c.textAlign = 'right';
         c.textBaseline = 'bottom';
-        c.fillText('LMHC'[sev], s * 0.9, s * 0.95);
+        c.fillText(tr(SEVERITIES[sev].name)[0], s * 0.9, s * 0.95);
       }
     });
   }
@@ -509,14 +511,14 @@ export class Renderer {
           const [px, py] = this.cellCenter(v.x, v.y);
           this.burst(px, py, '#5dffa8', 14, 220, c * 0.12, 'spark', 1);
           this.ring(px, py, this.look.sev[v.sev]);
-          this.float(px, py - c * 0.3, `+${v.points.toLocaleString()}`, '#7dffb0', 1.1);
-          this.float(px, py + c * 0.3, `${v.id} PATCHED`, this.look.sev[v.sev], 0.55, 1.8);
+          this.float(px, py - c * 0.3, `+${v.points.toLocaleString(locale())}`, '#7dffb0', 1.1);
+          this.float(px, py + c * 0.3, tr('{id} PATCHED', { id: v.id }), this.look.sev[v.sev], 0.55, 1.8);
         }
         const n = e.full.length;
         const midY = e.rows.reduce((a, b) => a + b, 0) / e.rows.length;
         const [mx, my] = this.cellCenter(COLS / 2 - 0.5, midY);
-        if (n >= 2) this.float(mx, my - c, ['', '', 'DOUBLE', 'TRIPLE', 'QUAD DEPLOY!'][n], n === 4 ? '#ffe14d' : '#ffffff', n === 4 ? 1.7 : 1.3, 1.6);
-        if (e.combo > 0) this.float(mx, my + c * 0.6, `COMBO ×${e.combo + 1}`, '#ff9df2', 1, 1.3);
+        if (n >= 2) this.float(mx, my - c, ['', '', tr('DOUBLE'), tr('TRIPLE'), tr('QUAD DEPLOY!')][n], n === 4 ? '#ffe14d' : '#ffffff', n === 4 ? 1.7 : 1.3, 1.6);
+        if (e.combo > 0) this.float(mx, my + c * 0.6, tr('COMBO ×{n}', { n: e.combo + 1 }), '#ff9df2', 1, 1.3);
         if (n === 4) {
           this.whiteFlash = 0.35;
           this.shake(7);
@@ -526,7 +528,7 @@ export class Renderer {
       case 'reboot': {
         this.rebootT = 0;
         const [mx, my] = this.cellCenter(COLS / 2 - 0.5, HIDDEN + ROWS / 2);
-        this.float(mx, my + c * 2.5, `UPTIME −${e.cost.toFixed(2)}%`, e.belowSla ? '#ff5f6b' : '#ffd25f', 0.9, 2.2);
+        this.float(mx, my + c * 2.5, tr('UPTIME −{n}%', { n: e.cost.toFixed(2) }), e.belowSla ? '#ff5f6b' : '#ffd25f', 0.9, 2.2);
         break;
       }
       case 'vulnland': {
@@ -541,7 +543,7 @@ export class Renderer {
         this.redFlash = 0.4;
         this.shake(8);
         this.burst(px, py, '#ff2f5f', 26, 380, c * 0.12, 'spark', 0.9);
-        this.float(px, py - c * 0.4, e.overflow ? 'BREACH!' : 'EXPLOITED!', '#ff4f6b', 1.1, 1.6);
+        this.float(px, py - c * 0.4, e.overflow ? tr('BREACH!') : tr('EXPLOITED!'), '#ff4f6b', 1.1, 1.6);
         if (e.spread) {
           const [sx, sy] = this.cellCenter(e.spread.x, e.spread.y);
           this.links.push({ x0: px, y0: py, x1: sx, y1: sy, life: 0.8 });
@@ -1004,7 +1006,7 @@ export class Renderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = `800 ${Math.round(c * 0.62)}px Orbitron, Inter, sans-serif`;
-      ctx.fillText('REBOOTING', bx + W / 2, by + H / 2 - c);
+      ctx.fillText(tr('REBOOTING'), bx + W / 2, by + H / 2 - c);
       // spinner
       ctx.strokeStyle = '#9ed0ff';
       ctx.lineWidth = Math.max(2, c * 0.1);
@@ -1014,7 +1016,7 @@ export class Renderer {
       ctx.font = `${Math.round(c * 0.3)}px ui-monospace, monospace`;
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(158,208,255,0.7)';
-      const lines = ['BIOS POST ........ OK', 'Loading kernel .... OK', 'Mounting /var ..... OK', 'Starting services . OK'];
+      const lines = [tr('BIOS POST ........ OK'), tr('Loading kernel .... OK'), tr('Mounting /var ..... OK'), tr('Starting services . OK')];
       const n = Math.floor(((r - 0.22) / 0.58) * lines.length) + 1;
       lines.slice(0, n).forEach((l, i) => ctx.fillText(l, bx + c * 0.6, by + H / 2 + c * (2 + i * 0.5)));
     }

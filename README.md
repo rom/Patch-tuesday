@@ -25,6 +25,8 @@ every second.
   see, synthesised sound effects and a procedural tune per month.
 * **Settings**: key bindings and presets, DAS/ARR, eight themes, hardware
   or four classic block styles, effects quality, accessibility options, volumes.
+* **English and Swedish**: follows the browser, or pick a flag in the top
+  right corner.
 * **Responsive**: phones (touch buttons or swipe gestures), tablets,
   desktops and 4K TVs; keyboard, gamepad and touch.
 * **One static Go binary** with the client embedded. Port, TLS and every

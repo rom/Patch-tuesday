@@ -13,6 +13,7 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="preload" href="/fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/flags.css">
   <script type="module" src="/js/main.js"></script>
 </head>
 <body>
@@ -26,8 +27,8 @@
         <canvas class="mini" id="c-hold"></canvas>
       </section>
       <section class="panel" id="p-score">
-        <div class="month" id="h-month">January</div>
-        <div class="env" id="h-env">Dev Laptops</div>
+        <div class="month" id="h-month"></div>
+        <div class="env" id="h-env"></div>
         <div class="kv"><span>Score</span><b id="h-score">0</b></div>
         <div class="kv dim"><span>Best</span><b id="h-hi">0</b></div>
         <div class="kv dim"><span>Rows</span><b id="h-lines">0</b></div>
@@ -52,12 +53,12 @@
         <div class="bar"><i id="h-windowbar"></i></div>
       </section>
       <section class="panel" id="p-uptime">
-        <h4>Uptime <small id="h-sla">SLA 99.0%</small></h4>
+        <h4>Uptime <small id="h-sla"></small></h4>
         <div class="uptime" id="h-uptime">100.00%</div>
         <div class="bar sla"><i id="h-upbar"></i><em id="h-slamark"></em></div>
       </section>
       <section class="panel" id="p-ciso">
-        <h4>CISO <small id="h-mood">Calm</small></h4>
+        <h4>CISO <small id="h-mood"></small></h4>
         <canvas id="c-ciso"></canvas>
         <div class="bar patience"><i id="h-patience"></i></div>
         <div class="bubble hidden" id="h-bubble"></div>
@@ -95,14 +96,14 @@
     <section id="title" class="screen" aria-label="Main menu">
       <div class="logo">
         <div class="kicker">Second Tuesday of every month</div>
-        <h1 data-text="PATCH TUESDAY">PATCH TUESDAY</h1>
+        <h1 data-text="PATCH TUESDAY" translate="no">PATCH TUESDAY</h1>
         <div class="tagline">Vulnerabilities drop in. Fit the patches before the window closes.</div>
       </div>
       <nav class="menu">
         <button class="btn primary" data-act="play" type="button">Start patching</button>
         <button class="btn" data-act="levels" type="button">Select month</button>
         <div class="chooser" data-nav data-act="difficulty" tabindex="0" role="button" aria-label="Difficulty">
-          <span class="arrow" data-dir="-1">◀</span><span class="label">Difficulty</span><b id="title-diff">Normal</b><span class="arrow" data-dir="1">▶</span>
+          <span class="arrow" data-dir="-1">◀</span><span class="label">Difficulty</span><b id="title-diff"></b><span class="arrow" data-dir="1">▶</span>
         </div>
         <button class="btn" data-act="scores" type="button">Top 10</button>
         <button class="btn" data-act="settings" type="button">Settings</button>
@@ -186,18 +187,18 @@
       <div class="help-grid">
         <div>
           <h3>Patch</h3>
-          <p>Patched hardware falls into the server rack: keyboards, monitors, laptops, printers, cables, tapes, disks, boards and phones. Fill a whole row and it is <b>deployed</b>: every vulnerability in that row is fixed.</p>
-          <p>Vulnerabilities <span class="sev s0">L</span><span class="sev s1">M</span><span class="sev s2">H</span><span class="sev s3">C</span> are announced by a warning stripe, then drop into that column. Patch enough of them before the <b>maintenance window</b> closes to finish the month.</p>
+          <p data-i18n>Patched hardware falls into the server rack: keyboards, monitors, laptops, printers, cables, tapes, disks, boards and phones. Fill a whole row and it is <b>deployed</b>: every vulnerability in that row is fixed.</p>
+          <p data-i18n>Vulnerabilities <span class="sev s0">L</span><span class="sev s1">M</span><span class="sev s2">H</span><span class="sev s3">C</span> are announced by a warning stripe, then drop into that column. Patch enough of them before the <b>maintenance window</b> closes to finish the month.</p>
         </div>
         <div>
           <h3>Reboot</h3>
-          <p>Pieces marked <b>⟳</b> need a reboot. When one lands it clears <b>every row it touches</b>, full or not, but each reboot costs <b>uptime</b>.</p>
-          <p>Drop below the month's <b>SLA</b> and the CISO loses patience twice as fast. Hold a patch to defer it.</p>
+          <p data-i18n>Pieces marked <b>⟳</b> need a reboot. When one lands it clears <b>every row it touches</b>, full or not, but each reboot costs <b>uptime</b>.</p>
+          <p data-i18n>Drop below the month's <b>SLA</b> and the CISO loses patience twice as fast. Hold a patch to defer it.</p>
         </div>
         <div>
           <h3>Don't get fired</h3>
-          <p>The ring around a vulnerability is its <b>exploit timer</b>. When it runs out the finding is exploited and spreads to its neighbours.</p>
-          <p>The <b>CISO's patience</b> drains all the time, faster with criticals around; patching restores it. Reach zero, or let the rack overflow, and the year is over.</p>
+          <p data-i18n>The ring around a vulnerability is its <b>exploit timer</b>. When it runs out the finding is exploited and spreads to its neighbours.</p>
+          <p data-i18n>The <b>CISO's patience</b> drains all the time, faster with criticals around; patching restores it. Reach zero, or let the rack overflow, and the year is over.</p>
         </div>
         <div>
           <h3>Controls</h3>

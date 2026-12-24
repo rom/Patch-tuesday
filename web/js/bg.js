@@ -3,6 +3,7 @@
 // scene changes; only the moving parts are drawn every frame.
 
 import { rng } from './rng.js';
+import { t as tr, lang } from './i18n.js';
 
 export function rgb(hex) {
   const h = hex.replace('#', '');
@@ -61,6 +62,7 @@ export class Background {
   }
 
   build() {
+    this.lang = lang();
     const { w, h, dpr, pal } = this;
     const L = this.layer;
     L.width = Math.max(1, Math.round(w * dpr));
@@ -232,8 +234,8 @@ export class Background {
         c.textBaseline = 'top';
         c.fillText(':(', w * 0.06, h * 0.05);
         c.font = `${Math.round(Math.min(w, h) * 0.03)}px Inter, system-ui, sans-serif`;
-        c.fillText('Your server ran into a problem and needs to restart.', w * 0.06, h * 0.45);
-        c.fillText("We're just collecting some error info, and then we'll restart for you.", w * 0.06, h * 0.5);
+        c.fillText(tr('Your server ran into a problem and needs to restart.'), w * 0.06, h * 0.45);
+        c.fillText(tr('We\'re just collecting some error info, and then we\'ll restart for you.'), w * 0.06, h * 0.5);
         this.items = { pct: 0 };
         break;
       }
@@ -244,7 +246,7 @@ export class Background {
   }
 
   draw(ctx, t, dt, q = 2, still = false) {
-    if (this.dirty) this.build();
+    if (this.dirty || this.lang !== lang()) this.build();
     const { w, h, pal } = this;
     ctx.drawImage(this.layer, 0, 0, w, h);
     if (still) t = 10;
@@ -419,7 +421,7 @@ export class Background {
         if (it.pct >= 100) it.pct = 0;
         ctx.fillStyle = 'rgba(255,255,255,0.1)';
         ctx.font = `${Math.round(Math.min(w, h) * 0.03)}px Inter, system-ui, sans-serif`;
-        ctx.fillText(`${Math.floor(it.pct)}% complete`, w * 0.06, h * 0.58);
+        ctx.fillText(tr('{n}% complete', { n: Math.floor(it.pct) }), w * 0.06, h * 0.58);
         break;
       }
       default:

@@ -1,15 +1,17 @@
 // Player settings and progress, kept in localStorage.
 
+import { N_, t } from './i18n.js';
+
 export const ACTIONS = [
-  { id: 'left', name: 'Move left' },
-  { id: 'right', name: 'Move right' },
-  { id: 'softDrop', name: 'Soft drop' },
-  { id: 'hardDrop', name: 'Hard drop' },
-  { id: 'rotateCW', name: 'Rotate clockwise' },
-  { id: 'rotateCCW', name: 'Rotate anticlockwise' },
-  { id: 'hold', name: 'Hold / defer patch' },
-  { id: 'pause', name: 'Pause' },
-  { id: 'music', name: 'Music on/off' },
+  { id: 'left', name: N_('Move left') },
+  { id: 'right', name: N_('Move right') },
+  { id: 'softDrop', name: N_('Soft drop') },
+  { id: 'hardDrop', name: N_('Hard drop') },
+  { id: 'rotateCW', name: N_('Rotate clockwise') },
+  { id: 'rotateCCW', name: N_('Rotate anticlockwise') },
+  { id: 'hold', name: N_('Hold / defer patch') },
+  { id: 'pause', name: N_('Pause') },
+  { id: 'music', name: N_('Music on/off') },
 ];
 
 export const DEFAULT_KEYS = {
@@ -26,13 +28,13 @@ export const DEFAULT_KEYS = {
 
 // Keyboard layouts offered as presets.
 export const PRESETS = {
-  default: { name: 'Arrows + WASD', keys: DEFAULT_KEYS },
+  default: { name: N_('Arrows + WASD'), keys: DEFAULT_KEYS },
   guideline: {
-    name: 'Guideline (Z / X / C)',
+    name: N_('Guideline (Z / X / C)'),
     keys: { left: ['ArrowLeft'], right: ['ArrowRight'], softDrop: ['ArrowDown'], hardDrop: ['Space'], rotateCW: ['KeyX', 'ArrowUp'], rotateCCW: ['KeyZ', 'ControlLeft'], hold: ['KeyC', 'ShiftLeft'], pause: ['Escape', 'F1'], music: ['KeyM'] },
   },
   lefty: {
-    name: 'Left-handed (numpad)',
+    name: N_('Left-handed (numpad)'),
     keys: { left: ['Numpad4', 'KeyJ'], right: ['Numpad6', 'KeyL'], softDrop: ['Numpad5', 'KeyK'], hardDrop: ['Numpad8', 'KeyI'], rotateCW: ['Numpad9', 'KeyO'], rotateCCW: ['Numpad7', 'KeyU'], hold: ['Numpad0', 'KeyH'], pause: ['KeyP', 'Escape'], music: ['KeyM'] },
   },
 };
@@ -64,6 +66,7 @@ export function defaults(server = {}) {
     arr: 35,
     touch: 'auto',
     hudScale: 1,
+    lang: '', // en | sv | '' = as the browser
     keys: JSON.parse(JSON.stringify(DEFAULT_KEYS)),
   };
 }
@@ -112,7 +115,7 @@ export function keyLabel(code) {
   if (!code) return '—';
   const m = /^Key([A-Z])$/.exec(code) || /^Digit([0-9])$/.exec(code);
   if (m) return m[1];
-  const names = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space', Escape: 'Esc', Enter: 'Enter',
+  const names = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: t('Space'), Escape: 'Esc', Enter: 'Enter',
     ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift', ControlLeft: 'L-Ctrl', ControlRight: 'R-Ctrl', AltLeft: 'L-Alt', AltRight: 'R-Alt', Tab: 'Tab', Backspace: 'Bksp' };
   return names[code] || code.replace(/^Numpad/, 'Num ');
 }
